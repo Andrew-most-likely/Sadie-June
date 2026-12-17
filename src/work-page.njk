@@ -1,0 +1,59 @@
+---
+layout: base.njk
+pagination:
+  data: works
+  size: 1
+  alias: w
+  addAllPagesToCollections: true
+permalink: "/work/{{ w.slug }}/"
+eleventyComputed:
+  title: "{{ w.title | safe }}"
+  seoTitle: "{{ w.title | safe }}{% if w.title == 'Untitled' %} no. {{ w.slug | replace('untitled-', '') }}{% endif %} ({{ w.date | year }}) | {{ w.medium | safe }} by Sadie June Butterworth"
+  description: "{{ w.medium | safe }} by Sadie June Butterworth, {{ w.date | year }}. {{ (w.note or (w.alt + '.')) | safe }}"
+  ogImage: "{{ w.image | artUrl }}"
+  theme: "{% for s in series %}{% if s.slug == w.series %}{{ s.theme }}{% endif %}{% endfor %}"
+  themeStyle: "{% for s in series %}{% if s.slug == w.series and s.color %}{{ s.color | themeVars }}{% endif %}{% endfor %}"
+  themeColor: "{% for s in series %}{% if s.slug == w.series %}{{ s.color }}{% endif %}{% endfor %}"
+---
+{% set soon = site.artComingSoon and w.placeholder %}
+{% set nb = works | neighbors(w) %}
+{% set na = works | neighborsAll(w) %}
+{% set seriesTitle %}{% for s in series %}{% if s.slug == w.series %}{{ s.title }}{% endif %}{% endfor %}{% endset %}
+{% if w.youtubeId %}
+<script type="application/ld+json">{{ { "@context": "https://schema.org", "@type": "VideoObject", "name": w.title, "description": w.note or w.title, "thumbnailUrl": site.url + (w.image | artUrl), "uploadDate": w.date, "duration": w.duration | isoDuration, "embedUrl": "https://www.youtube-nocookie.com/embed/" + w.youtubeId, "url": site.url + page.url, "creator": { "@type": "Person", "@id": site.url + "/#person", "name": site.name } } | dump | replace("</", "<\/") | safe }}</script>
+{% else %}
+<script type="application/ld+json">{{ { "@context": "https://schema.org", "@type": "VisualArtwork", "name": w.title, "datePublished": w.date, "artMedium": w.medium, "image": site.url + (w.image | artUrl), "description": w.alt, "creator": { "@type": "Person", "@id": site.url + "/#person", "name": site.name }, "url": site.url + page.url } | dump | replace("</", "<\/") | safe }}</script>
+{% endif %}
+<div class="results-wrap{% if soon %} is-soon{% endif %}">
+<article class="piece"{% if soon %} inert{% endif %}>
+  {% if w.youtubeId %}
+
+  <div class="big is-video" style="{{ w.image | box(w.ratio) }}"><a class="player" href="https://www.youtube.com/watch?v={{ w.youtubeId }}" data-yt="{{ w.youtubeId }}" data-title="{{ w.title }}" target="_blank" rel="noopener">{% artimg w.image, "Play the video " + w.title, w.ratio, "(min-width: 74em) 70vw, 100vw", true %}<span class="play" aria-hidden="true"></span></a></div>
+  {% else %}
+  <div class="big" style="{{ w.image | box(w.ratio) }}">{% artimg w.image, w.alt, w.ratio, "(min-width: 74em) 70vw, 100vw", true %}
+
+    <a class="edge edge-prev" {% if nb.prev %}href="{{ ('/work/' + nb.prev.slug + '/') | url }}" aria-label="Previous: {{ nb.prev.title }}"{% else %}href="#" hidden{% endif %} rel="prev"><span aria-hidden="true">&lsaquo;</span></a>
+    <a class="edge edge-next" {% if nb.next %}href="{{ ('/work/' + nb.next.slug + '/') | url }}" aria-label="Next: {{ nb.next.title }}"{% else %}href="#" hidden{% endif %} rel="next"><span aria-hidden="true">&rsaquo;</span></a>
+  </div>
+  {% endif %}
+  <div class="info">
+    <h1>{{ w.title }}</h1>
+    <p class="meta"><time datetime="{{ w.date }}">{{ w.date | niceDate }}</time> · {{ w.medium }}{% if w.duration %} · {{ w.duration | clock }}{% endif %}{% if w.size %} · {{ w.size }}{% endif %}</p>
+    {% if w.note %}<p>{{ w.note }}</p>{% endif %}
+    {% if w.linkUrl %}<p><a href="{{ w.linkUrl }}" target="_blank" rel="noopener">{{ w.linkLabel or "Listen" }} &rarr;</a></p>{% endif %}
+    {% include "tags.njk" %}
+    {% if w.status == "available" and w.buyUrl %}
+      <p><a class="buy" href="{{ w.buyUrl }}">Buy this piece</a></p>
+    {% elif w.status == "sold" %}<p class="meta">Sold</p>
+    {% elif w.status == "nfs" %}<p class="meta">Not for sale</p>{% endif %}
+    {% if na.total > 1 %}<nav class="pager" aria-label="More in {{ seriesTitle }}" data-section="{{ seriesTitle }}">{% if nb.total > 1 %}
+      {% if nb.prev %}<a href="{{ ('/work/' + nb.prev.slug + '/') | url }}" rel="prev" aria-label="Previous: {{ nb.prev.title }}">&lsaquo; Prev</a>{% else %}<span class="off" aria-hidden="true">&lsaquo; Prev</span>{% endif %}
+      <span class="count">{{ nb.index }} / {{ nb.total }}</span>
+      {% if nb.next %}<a href="{{ ('/work/' + nb.next.slug + '/') | url }}" rel="next" aria-label="Next: {{ nb.next.title }}">Next &rsaquo;</a>{% else %}<span class="off" aria-hidden="true">Next &rsaquo;</span>{% endif %}
+    {% endif %}</nav>{% endif %}
+    <p><a class="back" data-all-href="{{ '/' | url }}" href="{{ ('/series/' + w.series + '/') | url }}">&larr; Back to {% for s in series %}{% if s.slug == w.series %}{{ s.title }}{% endif %}{% endfor %}</a></p>
+  </div>
+</article>
+<script type="application/json" id="seq">{{ { "all": { "index": na.index, "total": na.total, "home": '/' | url, "prev": ({ "url": ('/work/' + na.prev.slug + '/') | url, "title": na.prev.title } if na.prev else null), "next": ({ "url": ('/work/' + na.next.slug + '/') | url, "title": na.next.title } if na.next else null) } } | dump | replace("</", "<\/") | safe }}</script>
+{% if soon %}{% include "soon.njk" %}{% endif %}
+</div>

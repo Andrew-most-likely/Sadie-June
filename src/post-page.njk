@@ -1,0 +1,33 @@
+---
+layout: base.njk
+pagination:
+  data: posts
+  size: 1
+  alias: p
+  addAllPagesToCollections: true
+permalink: "/blog/{{ p.slug }}/"
+eleventyComputed:
+  title: "{{ p.title | safe }}"
+  seoTitle: "{{ p.title | safe }} | {{ site.name }}"
+  description: "{{ p | excerpt | safe }}"
+  ogImage: "{{ p.cover }}"
+  theme: "{{ site.pages.blog.theme }}"
+  themeStyle: "{% if site.pages.blog.color %}{{ site.pages.blog.color | themeVars }}{% endif %}"
+  themeColor: "{{ site.pages.blog.color }}"
+---
+{% set nb = posts | postsNewest | postNeighbors(p) %}
+<article class="post">
+  <p class="back"><a href="{{ '/blog/' | url }}">&larr; {{ site.pages.blog.label }}</a></p>
+  <header class="post-head">
+    <time class="meta" datetime="{{ p.date }}">{{ p.date | niceDate }}</time>
+    <h1>{{ p.title }}</h1>
+  </header>
+  {% if p.cover %}<div class="post-cover"><img src="{{ p.cover }}" alt="" width="1600" height="900"></div>{% endif %}
+  <div class="post-body">{{ p.body | md | safe }}</div>
+  {% if nb.newer or nb.older %}
+  <nav class="post-nav" aria-label="More posts">
+    {% if nb.newer %}<a class="newer" href="{{ ('/blog/' + nb.newer.slug + '/') | url }}"><small>Newer</small><span>{{ nb.newer.title }}</span></a>{% else %}<span></span>{% endif %}
+    {% if nb.older %}<a class="older" href="{{ ('/blog/' + nb.older.slug + '/') | url }}"><small>Older</small><span>{{ nb.older.title }}</span></a>{% endif %}
+  </nav>
+  {% endif %}
+</article>

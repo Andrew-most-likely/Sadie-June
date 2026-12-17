@@ -1,0 +1,25 @@
+---
+layout: base.njk
+title: Most Recent
+permalink: /
+eleventyComputed:
+  theme: "{{ site.pages.home.theme }}"
+  themeStyle: "{% if site.pages.home.color %}{{ site.pages.home.color | themeVars }}{% endif %}"
+  themeColor: "{{ site.pages.home.color }}"
+seoTitle: "Sadie June Butterworth | Artist in Rhode Island"
+---
+{% from "grid.njk" import grid with context %}
+
+{% set soon = site.artComingSoon and (works | length) == 0 %}
+<div class="results-wrap{% if soon %} is-soon{% endif %}">
+  <div class="results">
+    <header class="head"><h1>{{ site.pages.home.label }}</h1><p class="meta">All work, newest first.</p></header>
+    <div class="gallery"{% if soon %} inert{% endif %}>
+    {% for g in works | byYear %}
+      <h2 class="year">{{ g.year }}</h2>
+      {{ grid(g.items, "all") }}
+    {% endfor %}
+    </div>
+  </div>
+  {% if soon %}{% include "soon.njk" %}{% endif %}
+</div>

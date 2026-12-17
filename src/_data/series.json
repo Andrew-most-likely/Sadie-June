@@ -1,0 +1,26 @@
+[
+  {
+    "slug": "video",
+    "title": "Video",
+    "medium": "Video and motion",
+    "years": "TODO",
+    "theme": "moss",
+    "intro": "Music videos for local bands."
+  },
+  {
+    "slug": "album-art",
+    "title": "Album Art",
+    "medium": "Cover art and packaging",
+    "years": "TODO",
+    "theme": "plum",
+    "intro": "Album art."
+  },
+  {
+    "slug": "watercolors",
+    "title": "Watercolors",
+    "medium": "Watercolor on paper",
+    "years": "TODO",
+    "theme": "mauve",
+    "intro": "Alternative style watercolor paintings."
+  }
+]

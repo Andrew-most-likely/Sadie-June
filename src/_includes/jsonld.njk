@@ -1,0 +1,25 @@
+
+{% set same = [] %}
+{% for s in site.socials %}{% if s.url %}{% set same = (same.push(s.url), same) %}{% endif %}{% endfor %}
+{% set personId = site.url + "/#person" %}
+{% set siteId = site.url + "/#website" %}
+{% set pageUrl = site.url + page.url %}
+{% set person = {
+  "@type": "Person", "@id": personId, "name": site.name, "url": site.url + "/",
+  "image": site.url + "/assets/share.jpg", "jobTitle": "Artist", "description": site.tagline,
+  "homeLocation": { "@type": "Place", "address": { "@type": "PostalAddress", "addressRegion": "RI", "addressCountry": "US" } },
+  "sameAs": same
+} %}
+{% set website = { "@type": "WebSite", "@id": siteId, "url": site.url + "/", "name": site.name, "inLanguage": "en-US", "publisher": { "@id": personId } } %}
+{% set nodes = [person, website] %}
+{% if page.url == "/about/" %}
+  {% set nodes = (nodes.push({ "@type": "ProfilePage", "@id": pageUrl + "#page", "url": pageUrl, "name": seoTitle or title, "isPartOf": { "@id": siteId }, "mainEntity": { "@id": personId } }), nodes) %}
+{% elif page.url == "/" %}
+  {% set nodes = (nodes.push({ "@type": "CollectionPage", "@id": pageUrl + "#page", "url": pageUrl, "name": seoTitle or title, "description": description or site.tagline, "isPartOf": { "@id": siteId }, "about": { "@id": personId } }), nodes) %}
+{% elif p %}
+  {% set nodes = (nodes.push({ "@type": "BlogPosting", "@id": pageUrl + "#post", "headline": p.title, "datePublished": p.date, "url": pageUrl, "image": (site.url + p.cover) if p.cover else (site.url + "/assets/share.jpg"), "description": p | excerpt, "author": { "@id": personId }, "isPartOf": { "@id": siteId } }), nodes) %}
+{% elif s %}
+  {% set nodes = (nodes.push({ "@type": "CollectionPage", "@id": pageUrl + "#page", "url": pageUrl, "name": title + " by " + site.name, "description": description, "isPartOf": { "@id": siteId }, "about": { "@id": personId } }), nodes) %}
+  {% set nodes = (nodes.push({ "@type": "BreadcrumbList", "itemListElement": [ { "@type": "ListItem", "position": 1, "name": "Home", "item": site.url + "/" }, { "@type": "ListItem", "position": 2, "name": s.title, "item": pageUrl } ] }), nodes) %}
+{% endif %}
+<script type="application/ld+json">{{ { "@context": "https://schema.org", "@graph": nodes } | dump | replace("</", "<\\/") | safe }}</script>

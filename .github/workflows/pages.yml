@@ -1,0 +1,50 @@
+name: Deploy to GitHub Pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - uses: actions/cache@v4
+        with:
+          path: _site/img
+          key: img-v1-${{ hashFiles('src/images/**') }}
+          restore-keys: |
+            img-v1-
+      - run: npm run build
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
+      - name: Notify IndexNow
+        continue-on-error: true
+        run: |
+          sleep 8
+          KEY=466718fb397a9d5ebb6e4d4a473d768b
+          URLS=$(curl -fsS https://sadiejune.com/sitemap.xml | grep -oP '(?<=<loc>)[^<]+' | jq -R . | jq -s .)
+          jq -n --arg host sadiejune.com --arg key "$KEY" --arg loc "https://sadiejune.com/$KEY.txt" --argjson urls "$URLS" \
+            '{host:$host,key:$key,keyLocation:$loc,urlList:$urls}' \
+          | curl -fsS -X POST https://api.indexnow.org/indexnow -H 'Content-Type: application/json; charset=utf-8' -d @-

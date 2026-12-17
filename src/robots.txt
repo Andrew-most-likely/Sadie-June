@@ -1,0 +1,78 @@
+
+User-agent: *
+Allow: /
+Content-Signal: search=yes, ai-input=no, ai-train=no
+
+User-agent: GPTBot
+User-agent: ChatGPT-User
+User-agent: OAI-SearchBot
+Disallow: /
+
+User-agent: ClaudeBot
+User-agent: Claude-User
+User-agent: Claude-SearchBot
+User-agent: Claude-Web
+User-agent: anthropic-ai
+Disallow: /
+
+User-agent: Google-Extended
+User-agent: GoogleOther
+User-agent: GoogleOther-Image
+User-agent: GoogleOther-Video
+User-agent: Google-CloudVertexBot
+Disallow: /
+
+User-agent: Applebot-Extended
+User-agent: meta-externalagent
+User-agent: meta-externalfetcher
+User-agent: FacebookBot
+User-agent: Amazonbot
+Disallow: /
+
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: DuckAssistBot
+User-agent: MistralAI-User
+User-agent: YouBot
+User-agent: PhindBot
+Disallow: /
+
+User-agent: CCBot
+User-agent: Bytespider
+User-agent: TikTokSpider
+User-agent: cohere-ai
+User-agent: cohere-training-data-crawler
+User-agent: AI2Bot
+User-agent: Ai2Bot-Dolma
+User-agent: Diffbot
+User-agent: Omgilibot
+User-agent: omgili
+User-agent: Timpibot
+User-agent: PanguBot
+User-agent: PetalBot
+User-agent: Kangaroo Bot
+User-agent: FriendlyCrawler
+User-agent: Webzio-Extended
+User-agent: ICC-Crawler
+User-agent: VelenPublicWebCrawler
+User-agent: Sidetrade indexer bot
+Disallow: /
+
+User-agent: ImagesiftBot
+User-agent: img2dataset
+Disallow: /
+
+User-agent: Scrapy
+User-agent: AhrefsBot
+User-agent: SemrushBot
+User-agent: MJ12bot
+User-agent: DotBot
+User-agent: BLEXBot
+User-agent: DataForSeoBot
+User-agent: serpstatbot
+User-agent: Barkrowler
+User-agent: ZoominfoBot
+User-agent: TurnitinBot
+Disallow: /
+
+Sitemap: https://sadiejune.com/sitemap.xml

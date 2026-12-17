@@ -1,0 +1,35 @@
+---
+layout: base.njk
+title: About
+permalink: /about/
+htmlClass: fit
+eleventyComputed:
+  theme: "{{ site.pages.about.theme }}"
+  themeStyle: "{% if site.pages.about.color %}{{ site.pages.about.color | themeVars }}{% endif %}"
+  themeColor: "{{ site.pages.about.color }}"
+seoTitle: "About Sadie June Butterworth | Artist in Rhode Island"
+---
+{% set hasEmail = site.email and "example.com" not in site.email %}
+<section class="about" data-about>
+  <div class="shot" style="--aw: {{ site.headshotRatio.split('/')[0] }}; --ah: {{ site.headshotRatio.split('/')[1] }}; --pos: {{ site.headshotPos or '50% 50%' }}">
+    {% artimg site.headshot, site.headshotAlt, site.headshotRatio, "(min-width: 60em) 40vw, 100vw", true %}
+  </div>
+  <div class="text">
+    <div class="who">
+      <h1 data-edit="name">{{ site.name }}</h1>
+      <p class="tag" data-edit="tagline">{{ site.tagline }}</p>
+      <p class="meta">Based in <span data-edit="location">{{ site.location }}</span></p>
+    </div>
+    <div class="bio">{% set count = site.bio.length if site.bio.length > 2 else 2 %}{% for i in range(0, count) %}{% set p = site.bio[i] %}<p data-edit="bio.{{ i }}"{% if i == 0 %} data-label="Artist statement"{% elif i == 1 %} data-label="Short bio"{% endif %}{% if not p %} hidden{% endif %}>{{ p }}</p>{% endfor %}</div>
+    <div class="reach">
+      <h2 class="label" data-edit="aboutHello">{{ site.aboutHello }}</h2>
+      <ul class="links">
+        {% if hasEmail %}<li><a href="mailto:{{ site.email }}">{{ site.email }}</a></li>{% endif %}
+        {% for s in site.socials %}{% if s.url %}<li><a href="{{ s.url }}" rel="me noopener">{{ s.label }}</a></li>{% endif %}{% endfor %}
+      </ul>
+      <div class="ask">
+        <p class="meta" data-edit="aboutAsk"{% if not (hasEmail and site.aboutAsk) %} hidden{% endif %}>{{ site.aboutAsk }}</p>
+      </div>
+    </div>
+  </div>
+</section>

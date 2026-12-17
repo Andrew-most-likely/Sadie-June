@@ -1,0 +1,36 @@
+---
+layout: base.njk
+title: Blog
+permalink: /blog/
+eleventyComputed:
+  theme: "{{ site.pages.blog.theme }}"
+  themeStyle: "{% if site.pages.blog.color %}{{ site.pages.blog.color | themeVars }}{% endif %}"
+  themeColor: "{{ site.pages.blog.color }}"
+  seoTitle: "{{ site.pages.blog.label }} | {{ site.name }}"
+  description: "Writing by {{ site.name }}."
+---
+{% set list = posts | postsNewest %}
+<div class="blog">
+  <header class="head">
+    <h1>{{ site.pages.blog.label }}</h1>
+    {% if list | length %}<p class="meta">{{ list | length }} {{ "post" if (list | length) == 1 else "posts" }}, newest first</p>{% endif %}
+  </header>
+  {% if list | length %}
+  <ul class="post-list">
+    {% for p in list %}
+    <li class="post-item">
+      <a href="{{ ('/blog/' + p.slug + '/') | url }}"{% if p.cover %} class="has-cover"{% endif %}>
+        {% if p.cover %}<span class="post-thumb"><img src="{{ p.cover }}" alt="" loading="lazy"></span>{% endif %}
+        <span class="post-info">
+          <time class="meta" datetime="{{ p.date }}">{{ p.date | niceDate }}</time>
+          <b>{{ p.title }}</b>
+          <span class="post-sum">{{ p | excerpt }}</span>
+        </span>
+      </a>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="note">No posts yet.</p>
+  {% endif %}
+</div>

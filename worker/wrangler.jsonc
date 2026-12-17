@@ -1,0 +1,19 @@
+{
+  "name": "sadiejune-admin",
+  "main": "src/index.js",
+  "compatibility_date": "2025-01-01",
+  "workers_dev": false,
+  "routes": [{ "pattern": "admin.sadiejune.com", "custom_domain": true }],
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": true
+  },
+  "kv_namespaces": [{ "binding": "LOGINS", "id": "0d46c960f1df4626964e8ee9f9283fbe" }],
+  "vars": {
+    "GITHUB_REPO": "Andrew-most-likely/Sadie-June",
+    "GITHUB_BRANCH": "main",
+    "SITE_URL": "https://sadiejune.com",
+    "SITE_ORIGIN": "https://sadiejune.com"
+  }
+}

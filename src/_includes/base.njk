@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="{{ site.lang }}"{% if htmlClass %} class="{{ htmlClass }}"{% endif %} data-theme="{{ theme or 'charcoal' }}"{% if themeStyle %} style="{{ themeStyle }}"{% endif %}>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ seoTitle or ((title + ' · ' if title else '') + site.name) }}</title>
+  <meta name="description" content="{{ description or (site.tagline + '. Based in ' + site.location + '.') }}">
+  <meta property="og:title" content="{{ seoTitle or title or site.name }}">
+  <meta property="og:description" content="{{ description or (site.tagline + '. Based in ' + site.location + '.') }}">
+  <meta property="og:type" content="{{ 'article' if w else 'website' }}">
+  <meta property="og:site_name" content="{{ site.name }}">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:image" content="{{ site.url }}{{ ogImage or '/assets/share.jpg' }}">
+  {% if not ogImage %}<meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">{% endif %}
+  <meta property="og:image:alt" content="{{ w.alt if w else site.headshotAlt }}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{{ seoTitle or title or site.name }}">
+  <meta name="twitter:description" content="{{ description or (site.tagline + '. Based in ' + site.location + '.') }}">
+  <meta name="twitter:image" content="{{ site.url }}{{ ogImage or '/assets/share.jpg' }}">
+  <meta name="twitter:image:alt" content="{{ w.alt if w else site.headshotAlt }}">
+  <meta name="author" content="{{ site.name }}">
+  <meta property="og:url" content="{{ site.url }}{{ page.url }}">
+  <meta name="theme-color" content="{{ themeColor or themes[theme or 'charcoal'] }}">
+  <link rel="canonical" href="{{ site.url }}{{ page.url }}">
+  <meta name="robots" content="{% if (w and w.placeholder) or (s and (works | bySeries(s.slug) | length) == 0) or (page.url == '/blog/' and (posts | length) == 0) %}noindex, follow, {% endif %}noai, noimageai">
+  <link rel="icon" href="{{ '/favicon.ico' | url }}" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="32x32" href="{{ '/assets/icons/favicon-32.png' | url }}">
+  <link rel="icon" type="image/png" sizes="192x192" href="{{ '/assets/icons/icon-192.png' | url }}">
+  <link rel="apple-touch-icon" href="{{ '/assets/icons/apple-touch-icon.png' | url }}">
+  <link rel="manifest" href="{{ '/assets/site.webmanifest' | url }}">
+  {% include "jsonld.njk" %}
+  <link rel="preload" href="{{ '/fonts/inter-tight.woff2' | url }}" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="{{ '/fonts/mono.woff2' | url }}" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{{ '/css/style.css' | url }}">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="shell">
+    <header class="rail">
+      <a class="name" href="{{ '/about/' | url }}"{% if site.adminUrl %} data-admin="{{ site.adminUrl }}"{% endif %}><span class="logo-chip"><img class="logo" src="{{ '/assets/logo.jpg' | url }}" alt="" width="150" height="150"></span><span class="wordmark">{{ site.name }}</span></a>
+      <nav aria-label="Main">
+        <a href="{{ '/' | url }}"{% if page.url == '/' %} aria-current="page"{% endif %}>{{ site.pages.home.label or "Most Recent" }}</a>
+        {% for s in series %}<a href="{{ ('/series/' + s.slug + '/') | url }}"{% if page.url == '/series/' + s.slug + '/' %} aria-current="page"{% endif %}>{{ s.title }}</a>{% endfor %}
+        {% if posts | length %}<a href="{{ '/blog/' | url }}"{% if page.url == '/blog/' or (p and page.url.startsWith('/blog/')) %} aria-current="page"{% endif %}>{{ site.pages.blog.label or "Blog" }}</a>{% endif %}
+        <a href="{{ '/about/' | url }}"{% if page.url == '/about/' %} aria-current="page"{% endif %}>{{ site.pages.about.label or "About" }}</a>
+      </nav>
+    </header>
+    <div class="page">
+      <main id="main">
+        {{ content | safe }}
+      </main>
+      <footer class="foot">
+        <p>&copy; {{ site.name }}. All artwork is copyrighted. Please ask before using it.</p>
+        <p class="credit">Site made by <a href="https://cappel.li" target="_blank" rel="noopener">Andrew Cappelli</a></p>
+      </footer>
+    </div>
+  </div>
+  <script src="{{ '/js/play.js' | url }}" defer></script>
+</body>
+</html>

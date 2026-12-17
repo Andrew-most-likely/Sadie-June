@@ -1,0 +1,26 @@
+{
+  "name": "art-site",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "eleventy --serve",
+    "build": "eleventy",
+    "admin": "node admin/server.mjs",
+    "admin:phone": "node admin/server.mjs --phone",
+    "admin:setup": "node scripts/admin-setup.mjs",
+    "admin:2fa": "node scripts/admin-2fa.mjs",
+    "admin:deploy": "npx wrangler deploy -c worker/wrangler.jsonc",
+    "admin:password2": "node scripts/admin-password.mjs"
+  },
+  "devDependencies": {
+    "@11ty/eleventy": "^3.1.8",
+    "@11ty/eleventy-img": "^7.1.1",
+    "@fontsource-variable/inter-tight": "^5.0.0",
+    "@fontsource-variable/jetbrains-mono": "^5.3.1",
+    "html-minifier-terser": "^7.2.0",
+    "lightningcss": "^1.33.0",
+    "markdown-it": "^14.3.4",
+    "sharp": "^0.35.6"
+  }
+}

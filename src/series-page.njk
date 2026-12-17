@@ -1,0 +1,35 @@
+---
+layout: base.njk
+pagination:
+  data: series
+  size: 1
+  alias: s
+  addAllPagesToCollections: true
+permalink: "/series/{{ s.slug }}/"
+eleventyComputed:
+  title: "{{ s.title | safe }}"
+  description: "{{ s.title | safe }} by Sadie June Butterworth, a Rhode Island artist. {{ s.intro | safe }}"
+  seoTitle: "{{ s.title | safe }} by Sadie June Butterworth | Rhode Island artist"
+  theme: "{{ s.theme }}"
+  themeStyle: "{% if s.color %}{{ s.color | themeVars }}{% endif %}"
+  themeColor: "{{ s.color }}"
+---
+{% from "grid.njk" import grid with context %}
+
+{% set sw = works | bySeries(s.slug) %}
+{% set soon = site.artComingSoon and (sw | length) == 0 %}
+
+{% if sw | length %}{% set newest = (sw | first).date | year %}{% set oldest = (sw | last).date | year %}{% endif %}
+<div class="results-wrap{% if soon %} is-soon{% endif %}">
+  <div class="results">
+    <header class="head">
+      <h1>{{ s.title }}</h1>
+      {% if sw | length %}<p class="meta">{% if oldest == newest %}{{ newest }}{% else %}{{ oldest }}–{{ newest }}{% endif %} · {{ sw | length }} {{ "piece" if (sw | length) == 1 else "pieces" }}</p>{% endif %}
+      <p class="note">{{ s.intro }}</p>
+    </header>
+    <div class="gallery"{% if soon %} inert{% endif %}>
+      {{ grid(works | bySeries(s.slug)) }}
+    </div>
+  </div>
+  {% if soon %}{% include "soon.njk" %}{% endif %}
+</div>

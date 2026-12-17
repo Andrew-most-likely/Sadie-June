@@ -1,0 +1,55 @@
+{
+  "name": "Sadie June Butterworth",
+  "tagline": "Specializing in alternative style watercolor paintings, music videos for local bands, album art, and recently printmaking",
+  "location": "Rhode Island",
+  "url": "https://sadiejune.com",
+  "adminUrl": "https://admin.sadiejune.com",
+  "email": "hello@example.com",
+  "headshot": "headshot.jpg",
+  "headshotRatio": "860/1170",
+  "headshotAlt": "Sadie June Butterworth sitting on a low concrete wall at night, wearing a black tank top and denim shorts, looking at the camera.",
+  "bio": [
+    "",
+    ""
+  ],
+  "socials": [
+    {
+      "label": "Instagram",
+      "url": "https://www.instagram.com/sadiejunes_artwork/"
+    },
+    {
+      "label": "YouTube",
+      "url": "https://www.youtube.com/@sadiemarygeorgieevasyoutub6391"
+    },
+    {
+      "label": "Spotify",
+      "url": "https://open.spotify.com/artist/6yPCuxb2O6UxMTKLnsds5S"
+    },
+    {
+      "label": "Shop",
+      "url": ""
+    }
+  ],
+  "lang": "en",
+  "artComingSoon": true,
+  "aboutHello": "Say hello",
+  "aboutAsk": "For prints, originals or commissions, email me.",
+  "headshotPos": "53.1% 50%",
+  "pages": {
+    "home": {
+      "label": "Most Recent",
+      "theme": "charcoal",
+      "color": ""
+    },
+    "about": {
+      "label": "About",
+      "theme": "ink",
+      "color": ""
+    },
+    "blog": {
+      "label": "Blog",
+      "theme": "ink",
+      "color": ""
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{% macro grid(items, from) %}
+<ul class="grid">
+{% for w in items | newest %}
+  <li class="tile">
+    <a href="{{ ('/work/' + w.slug + '/') | url }}{% if from == 'all' %}?from=all{% endif %}">
+      <span class="frame" style="{{ w.image | box(w.ratio) }}">{% artimg w.image, w.alt, w.ratio, "(min-width: 98em) 20vw, (min-width: 74em) 26vw, (min-width: 36em) 45vw, 100vw" %}{% if w.youtubeId %}<span class="play" aria-hidden="true"></span><span class="dur">{{ w.duration | clock }}</span>{% endif %}</span>
+      <span class="cap"><b>{{ w.title }}</b> <span>{{ w.date | year }}</span></span>
+    </a>
+    {% if w.tags and w.tags.length %}
+    <ul class="tags" aria-label="Tags">{% for t in w.tags %}<li>{{ t }}</li>{% endfor %}</ul>
+    {% endif %}
+  </li>
+{% endfor %}
+</ul>
+{% endmacro %}

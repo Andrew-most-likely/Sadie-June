@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Add art</title>
+<style>
+  @font-face { font-family: "Inter Tight"; src: url("/fonts/inter-tight.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+  @font-face { font-family: "JetBrains Mono"; src: url("/fonts/mono.woff2") format("woff2"); font-weight: 100 800; font-display: swap; }
+  :root { color-scheme: dark; --sans: "Inter Tight", system-ui, sans-serif; --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+    --paper: #2d2f30; --card: #363839; --raise: #404243; --ink: #f4f0e8; --text: #e9e5dc; --muted: #b4b5b1; --rule: #4a4c4d;
+    --cream: #f4f0e8; --creamInk: #222; --good: #9fd8ae; --bad: #ff9d94; --r: 0.9rem; }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; background: var(--paper); }
+  body { margin: 0; background: var(--paper); color: var(--text); font: 1.125rem/1.55 var(--sans); letter-spacing: -0.01em; }
+  main { max-width: 42rem; margin: 0 auto; padding: 1.5rem 1rem 10rem; }
+  h1 { margin: 0 0 0.35rem; font: 700 1.9rem/1.1 var(--mono); letter-spacing: -0.04em; color: var(--ink); }
+  .sub { margin: 0 0 1.5rem; color: var(--muted); }
+  .big { display: flex; align-items: center; justify-content: center; gap: 0.6rem; width: 100%; min-height: 4.25rem; padding: 0.9rem 1rem; border-radius: 999px; border: 2px solid var(--cream); background: var(--cream); color: var(--creamInk); font: 700 1.15rem var(--mono); letter-spacing: -0.02em; cursor: pointer; transition: transform 0.15s, background-color 0.15s, opacity 0.15s; }
+  .big:hover:not(:disabled) { transform: translateY(-1px); }
+  .big:active:not(:disabled) { transform: scale(0.99); }
+  .big:disabled { opacity: 0.35; cursor: default; }
+  .big.alt { background: transparent; color: var(--ink); }
+  .big.alt:hover { background: #ffffff10; }
+  #drop { margin-bottom: 0.75rem; padding: 1.1rem; border: 2px dashed var(--rule); border-radius: 1.5rem; transition: border-color 0.15s, background-color 0.15s; }
+  #drop.over { border-color: var(--cream); background: #ffffff0d; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+  @media (max-width: 34rem) { .pair { grid-template-columns: 1fr; } }
+  [hidden] { display: none !important; }
+  .vthumb { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--r); background: #0003; }
+  .vmeta { margin: 0.5rem 0 0; color: var(--muted); font: 400 0.8rem var(--mono); }
+  .hint { text-align: center; color: var(--muted); font: 400 0.8rem var(--mono); margin: 0.7rem 0 0; }
+  .card { margin-top: 1.5rem; padding: 1rem; background: var(--card); border: 2px solid var(--rule); border-radius: 1.5rem; }
+  .card.bad { border-color: var(--bad); }
+  .card.done { border-color: var(--good); }
+  .thumb { display: block; width: 100%; max-height: 22rem; object-fit: contain; border-radius: var(--r); background: #0003; }
+  .q { display: block; margin: 1.3rem 0 0.5rem; font: 700 0.95rem var(--mono); letter-spacing: -0.02em; color: var(--ink); }
+  .q small { display: block; margin-top: 0.15rem; font: 400 0.9rem var(--sans); letter-spacing: 0; color: var(--muted); }
+  .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+  .tile { min-height: 4.25rem; padding: 0.6rem; border-radius: var(--r); border: 2px solid var(--rule); background: var(--raise); color: var(--ink); font: 600 1.05rem var(--sans); cursor: pointer; transition: border-color 0.15s, background-color 0.15s; }
+  .tile:hover { border-color: var(--muted); }
+  .tile[aria-pressed="true"] { border-color: var(--cream); color: #fff; }
+  .tile[aria-pressed="true"]::before { content: "\2713  "; }
+  .tile[data-s="album-art"][aria-pressed="true"] { background: #4e2a46; }
+  .tile[data-s="watercolors"][aria-pressed="true"] { background: #6a5560; }
+  .tile[data-s="video"][aria-pressed="true"] { background: #4b5748; }
+  .types { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .type { min-height: 3rem; padding: 0.4rem 1rem; border-radius: 999px; border: 2px solid var(--rule); background: transparent; color: var(--text); font: 500 0.9rem var(--mono); cursor: pointer; transition: border-color 0.15s; }
+  .type:hover { border-color: var(--muted); }
+  .type[aria-pressed="true"] { border-color: var(--cream); background: var(--cream); color: var(--creamInk); font-weight: 700; }
+  input[type=text], input[type=date], input[type=url], textarea { width: 100%; min-height: 3.25rem; padding: 0.7rem 0.9rem; border-radius: var(--r); border: 2px solid var(--rule); background: #00000030; color: var(--ink); font: inherit; }
+  input::placeholder, textarea::placeholder { color: #8d908e; }
+  textarea { min-height: 6rem; resize: vertical; }
+  input:focus, textarea:focus { outline: none; border-color: var(--cream); }
+  button:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+  .err { margin: 0.7rem 0 0; color: var(--bad); font-weight: 600; }
+  .ok { margin: 0.7rem 0 0; color: var(--good); font-weight: 600; }
+  .err:empty, .ok:empty { display: none; }
+  .remove { margin-top: 1.3rem; min-height: 3rem; padding: 0.4rem 1.1rem; border-radius: 999px; border: 2px solid var(--rule); background: transparent; color: var(--muted); font: 500 0.85rem var(--mono); cursor: pointer; }
+  .remove:hover { color: var(--ink); border-color: var(--muted); }
+  .bar { position: fixed; left: 0; right: 0; bottom: 0; padding: 0.8rem 1rem calc(0.8rem + env(safe-area-inset-bottom)); background: #2d2f30ee; border-top: 1px solid var(--rule); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  .bar .inner { max-width: 42rem; margin: 0 auto; }
+  .count { margin: 0 0 0.5rem; text-align: center; color: var(--muted); font: 400 0.8rem var(--mono); }
+  #done { display: none; text-align: center; padding: 3rem 1rem; }
+  #done h2 { margin: 0 0 0.6rem; font: 700 2rem/1.1 var(--mono); letter-spacing: -0.04em; color: var(--ink); }
+  #done p { margin: 0 0 2rem; color: var(--muted); }
+  #modal { position: fixed; inset: 0; display: none; align-items: center; justify-content: center; padding: 1rem; background: #000b; z-index: 10; }
+  #modal.open { display: flex; }
+  #modal .box { width: 100%; max-width: 26rem; padding: 1.6rem; border-radius: 1.5rem; background: var(--card); border: 2px solid var(--rule); }
+  #modal h2 { margin: 0 0 0.5rem; font: 700 1.5rem var(--mono); letter-spacing: -0.04em; color: var(--ink); }
+  #modal p { margin: 0 0 1.4rem; color: var(--muted); }
+  #modal .big { margin-bottom: 0.75rem; }
+  .only { display: none; }
+  @media (hover: hover) and (pointer: fine) { .only { display: block; } }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<main>
+  <div id="work">
+    <h1>Add art to the website</h1>
+    <p class="sub">Add new work to sadiejune.com.</p>
+
+    <span class="q">Add</span>
+    <div id="drop">
+      <div class="pair">
+        <button class="big alt" type="button" id="choose">Choose pictures</button>
+        <button class="big alt" type="button" id="addVideo">Add a video link</button>
+      </div>
+      <input id="pick" type="file" accept=".jpg,.jpeg,.png,.webp,.avif,.tif,.tiff" multiple hidden>
+      <p class="hint only">or drag pictures here</p>
+    </div>
+
+    <div id="list"></div>
+  </div>
+
+  <div id="done">
+    <h2>Published</h2>
+    <p id="doneText">New work will appear on the site in a couple of minutes.</p>
+    <button class="big" type="button" id="again">Add more</button>
+  </div>
+</main>
+
+<div class="bar" id="bar">
+  <div class="inner">
+    <p class="count" id="count">Nothing added yet.</p>
+    <button class="big" type="button" id="publish" disabled>Publish</button>
+  </div>
+</div>
+
+<div id="modal" role="dialog" aria-modal="true" aria-labelledby="mtitle">
+  <div class="box">
+    <h2 id="mtitle">Publish?</h2>
+    <p id="mtext"></p>
+    <button class="big" type="button" id="yes">Publish</button>
+    <button class="big alt" type="button" id="no">Cancel</button>
+  </div>
+</div>
+
+<script>
+const KEY = "__TOKEN__";
+const H = { "X-Admin": KEY };
+const OK_EXT = /\.(jpe?g|png|webp|avif|tiff?)$/i;
+const $ = (id) => document.getElementById(id);
+let config = { series: [] };
+let items = [];
+let busy = false;
+
+const el = (tag, attrs = {}, ...kids) => {
+  const n = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) { if (k === "class") n.className = v; else if (k.startsWith("on")) n.addEventListener(k.slice(2), v); else n.setAttribute(k, v); }
+  n.append(...kids);
+  return n;
+};
+
+const labels = { watercolors: "Painting or drawing", "album-art": "Album cover" };
+
+const refresh = () => {
+  const todo = items.filter((i) => !i.done).length;
+  $("publish").disabled = busy || items.length === 0;
+  $("publish").textContent = busy ? "Publishing..." : (items.length && todo === 0 ? "Try again" : "Publish");
+  $("count").textContent = items.length === 0 ? "Nothing added yet." : (todo === 1 ? "1 piece ready" : todo + " pieces ready");
+};
+
+const fail = (it, text) => { it.err.textContent = text; it.err.className = "err"; it.card.classList.add("bad"); };
+const clear = (it) => { it.err.textContent = ""; it.card.classList.remove("bad"); };
+
+const render = (it, number) => {
+  const tiles = el("div", { class: "tiles" });
+  const extra = el("div");
+  it.err = el("p", { class: "err", role: "alert" });
+
+  const paint = () => {
+    tiles.replaceChildren(...config.series.map((s) => el("button", { class: "tile", "data-s": s.slug, type: "button", "aria-pressed": it.series === s.slug, onclick: () => { it.series = s.slug; clear(it); paint(); } }, labels[s.slug] || s.title)));
+    extra.replaceChildren(...(it.series === "album-art" ? [
+      el("label", { class: "q" }, "Link (optional)"),
+      el("input", { type: "url", inputmode: "url", placeholder: "https://", value: it.linkUrl, oninput: (e) => { it.linkUrl = e.target.value; } }),
+    ] : []));
+  };
+
+  it.card = el("div", { class: "card" },
+    el("img", { class: "thumb", src: it.url, alt: "Preview " + number }),
+    el("span", { class: "q" }, "Category"), tiles,
+    el("label", { class: "q" }, "Medium"),
+    el("input", { type: "text", placeholder: "e.g. Gouache on paper", oninput: (e) => { it.medium = e.target.value; } }),
+    el("label", { class: "q" }, "Description", el("small", {}, "Read aloud by screen readers and used by search engines.")),
+    el("textarea", { placeholder: "e.g. Two figures in pointed hats among flowers and stars", oninput: (e) => { it.alt = e.target.value; clear(it); } }),
+    el("label", { class: "q" }, "Title"),
+    el("input", { type: "text", placeholder: "Untitled", oninput: (e) => { it.title = e.target.value; } }),
+    el("label", { class: "q" }, "Date made"),
+    el("input", { type: "date", value: it.date, oninput: (e) => { it.date = e.target.value; } }),
+    extra, it.err,
+    el("button", { class: "remove", type: "button", onclick: () => { items = items.filter((x) => x !== it); it.card.remove(); refresh(); } }, "Remove"));
+  paint();
+  $("list").append(it.card);
+};
+
+const parseClock = (v) => {
+  const p = String(v).trim().split(":").map(Number);
+  if (!p.length || p.some((n) => !Number.isFinite(n) || n < 0)) return 0;
+  return p.reduce((t, n) => t * 60 + n, 0);
+};
+const clock = (n) => { const h = Math.floor(n / 3600), m = Math.floor((n % 3600) / 60), r = n % 60; return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(r).padStart(2, "0"); };
+
+const renderVideo = (it) => {
+  it.err = el("p", { class: "err", role: "alert" });
+  const thumb = el("img", { class: "vthumb", alt: "", hidden: "" });
+  const info = el("p", { class: "vmeta" });
+  const titleIn = el("input", { type: "text", placeholder: "Title", oninput: (e) => { it.title = e.target.value; clear(it); } });
+  const dateIn = el("input", { type: "date", value: it.date, oninput: (e) => { it.date = e.target.value; } });
+  const lengthIn = el("input", { type: "text", inputmode: "numeric", placeholder: "7:52", oninput: (e) => { it.seconds = parseClock(e.target.value); clear(it); } });
+  const lengthWrap = el("div", { hidden: "" }, el("label", { class: "q" }, "Length (minutes:seconds)"), lengthIn);
+  let seq = 0, timer = 0;
+
+  const lookup = async () => {
+    const mine = ++seq;
+    const link = it.link.trim();
+    it.id = ""; thumb.hidden = true; info.textContent = ""; lengthWrap.hidden = true; clear(it);
+    if (!link) return;
+    info.textContent = "Looking up the video...";
+    try {
+      const j = await post("/api/video?url=" + encodeURIComponent(link), { headers: H });
+      if (mine !== seq) return;
+      it.id = j.id;
+      thumb.src = "https://i.ytimg.com/vi/" + j.id + "/mqdefault.jpg"; thumb.hidden = false;
+      if (j.unavailable) { it.id = ""; thumb.hidden = true; info.textContent = ""; fail(it, "This video is private or unavailable."); return; }
+      if (j.title) { it.title = j.title; titleIn.value = j.title; }
+      if (j.date) { it.date = j.date; dateIn.value = j.date; }
+      const notes = [];
+      if (j.seconds) { it.seconds = j.seconds; notes.push(clock(j.seconds)); }
+      else { it.seconds = parseClock(lengthIn.value); lengthWrap.hidden = false; }
+      if (!j.embeddable) notes.push("Embedding is turned off for this video, so it will not play on the site.");
+      info.textContent = notes.join(" \u00b7 ");
+    } catch (e) { if (mine === seq) { info.textContent = ""; fail(it, e.message); } }
+  };
+
+  const linkIn = el("input", { type: "url", inputmode: "url", placeholder: "https://", oninput: (e) => { it.link = e.target.value; clearTimeout(timer); timer = setTimeout(lookup, 500); } });
+
+  it.card = el("div", { class: "card" },
+    el("label", { class: "q" }, "Link"), linkIn, thumb, info,
+    el("span", { class: "q" }, "Category"),
+    el("div", { class: "tiles" }, el("button", { class: "tile", "data-s": "video", type: "button", "aria-pressed": "true" }, "Video")),
+    el("label", { class: "q" }, "Medium"),
+    el("input", { type: "text", placeholder: "e.g. 16mm film", oninput: (e) => { it.medium = e.target.value; } }),
+    el("label", { class: "q" }, "Title"), titleIn,
+    el("label", { class: "q" }, "Date made"), dateIn,
+    lengthWrap,
+    el("label", { class: "q" }, "Description (optional)"),
+    el("textarea", { oninput: (e) => { it.note = e.target.value; } }),
+    it.err,
+    el("button", { class: "remove", type: "button", onclick: () => { items = items.filter((x) => x !== it); it.card.remove(); refresh(); } }, "Remove"));
+  $("list").append(it.card);
+  linkIn.focus();
+};
+
+const addVideoCard = () => {
+  const it = { kind: "video", link: "", id: "", title: "", seconds: 0, date: new Date().toISOString().slice(0, 10), medium: "", note: "", done: false };
+  items.push(it);
+  renderVideo(it);
+  refresh();
+};
+
+const addFiles = (files) => {
+  const skipped = [];
+  for (const f of files) {
+    if (!OK_EXT.test(f.name) && !/^image\/(jpeg|png|webp|avif|tiff)$/.test(f.type)) { skipped.push(f.name); continue; }
+    const it = { file: f, url: URL.createObjectURL(f), series: "", medium: "", title: "", date: new Date(f.lastModified || Date.now()).toISOString().slice(0, 10), alt: "", note: "", linkUrl: "", linkLabel: "Listen", done: false };
+    items.push(it);
+    render(it, items.length);
+  }
+  if (skipped.length) alert("Skipped, unsupported format:\n\n" + skipped.join("\n") + "\n\nSupported: JPG, PNG, WebP, AVIF, TIFF.");
+  refresh();
+};
+
+$("choose").addEventListener("click", () => $("pick").click());
+$("addVideo").addEventListener("click", addVideoCard);
+$("pick").addEventListener("change", () => { addFiles([...$("pick").files]); $("pick").value = ""; });
+const drop = $("drop");
+["dragenter", "dragover"].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.add("over"); }));
+["dragleave", "drop"].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.remove("over"); }));
+drop.addEventListener("drop", (e) => addFiles([...e.dataTransfer.files]));
+
+const validate = () => {
+  let first = null;
+  for (const it of items.filter((i) => !i.done)) {
+    clear(it);
+    let problem = "";
+    if (it.kind === "video") {
+      if (!it.id) problem = "Paste a link.";
+      else if (!it.title.trim()) problem = "Add a title.";
+      else if (!it.seconds) problem = "Add the video length.";
+    } else if (!it.series) problem = "Choose a category.";
+    else if (it.alt.trim().length < 8) problem = "Add a description.";
+    if (problem) { fail(it, problem); first = first || it; }
+  }
+  if (first) first.card.scrollIntoView({ behavior: "smooth", block: "center" });
+  return !first;
+};
+
+const ask = (n) => new Promise((resolve) => {
+  $("mtext").textContent = n === 1 ? "1 new piece will go live on sadiejune.com." : n + " new pieces will go live on sadiejune.com.";
+  $("modal").classList.add("open");
+  $("yes").focus();
+  const close = (v) => { $("modal").classList.remove("open"); $("yes").onclick = $("no").onclick = null; resolve(v); };
+  $("yes").onclick = () => close(true);
+  $("no").onclick = () => close(false);
+});
+
+const post = async (path, opts) => {
+  const r = await fetch(path, opts);
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || "Something went wrong.");
+  return j;
+};
+
+$("publish").addEventListener("click", async () => {
+  const todo = items.filter((i) => !i.done);
+  if (todo.length && !validate()) return;
+  if (!(await ask(items.length))) return;
+  busy = true; refresh();
+  let allSaved = true;
+  for (const it of todo) {
+    try {
+      if (it.kind === "video") {
+        await post("/api/add-video", { method: "POST", headers: { ...H, "Content-Type": "application/json" }, body: JSON.stringify({ id: it.id, title: it.title, date: it.date, medium: it.medium, note: it.note, seconds: it.seconds }) });
+        it.done = true; it.card.classList.add("done"); it.err.textContent = "Saved."; it.err.className = "ok";
+        continue;
+      }
+      const meta = { series: it.series, medium: it.medium, title: it.title, date: it.date, alt: it.alt, note: it.note, linkUrl: it.linkUrl, linkLabel: it.linkLabel };
+      await post("/api/add", { method: "POST", headers: { ...H, "X-Meta": encodeURIComponent(JSON.stringify(meta)) }, body: it.file });
+      it.done = true; it.card.classList.add("done"); it.err.textContent = "Saved."; it.err.className = "ok";
+    } catch (e) { fail(it, e.message); allSaved = false; }
+  }
+  if (!allSaved) { busy = false; refresh(); $("count").textContent = "Fix the highlighted pieces. Nothing was published."; return; }
+  try {
+    const j = await post("/api/publish", { method: "POST", headers: H });
+    $("doneText").textContent = j.message;
+    $("work").style.display = "none"; $("bar").style.display = "none"; $("done").style.display = "block";
+    window.scrollTo(0, 0);
+  } catch (e) {
+    $("count").textContent = "Saved, but publishing failed: " + e.message;
+  }
+  busy = false; refresh();
+});
+
+$("again").addEventListener("click", () => {
+  items = []; $("list").replaceChildren();
+  $("done").style.display = "none"; $("work").style.display = ""; $("bar").style.display = "";
+  refresh();
+});
+
+fetch("/api/config", { headers: H }).then((r) => r.json()).then((c) => { config = c; });
+refresh();
+</script>
+</body>
+</html>

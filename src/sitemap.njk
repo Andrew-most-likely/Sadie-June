@@ -1,0 +1,15 @@
+---
+permalink: /sitemap.xml
+eleventyExcludeFromCollections: true
+---
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+{%- for item in collections.all %}
+  {%- set skip = false %}
+  {%- if item.data.w and item.data.w.placeholder %}{% set skip = true %}{% endif %}
+  {%- if item.data.s and (works | bySeries(item.data.s.slug) | length) == 0 %}{% set skip = true %}{% endif %}
+  {%- if item.url == "/blog/" and (posts | length) == 0 %}{% set skip = true %}{% endif %}
+  {%- if item.url and item.url.endsWith("/") and not skip %}
+  <url><loc>{{ site.url }}{{ item.url }}</loc>{% if item.data.w %}<lastmod>{{ item.data.w.date }}</lastmod>{% elif item.data.p %}<lastmod>{{ item.data.p.date }}</lastmod>{% endif %}</url>
+{%- endif %}{% endfor %}
+</urlset>
