@@ -1366,5 +1366,22 @@
     "buyUrl": "",
     "linkUrl": "https://open.spotify.com/album/6dKnutIhhHlni7asYcB41i",
     "linkLabel": "Listen on Spotify"
+  },
+  {
+    "slug": "untitled-303",
+    "title": "Untitled",
+    "series": "album-art",
+    "date": "2026-12-17",
+    "medium": "sadie",
+    "size": "",
+    "image": "album-art/2026-12-17_untitled-303.jpg",
+    "ratio": "1200/630",
+    "alt": "sadie",
+    "note": "",
+    "tags": [
+      "sadie"
+    ],
+    "status": "",
+    "buyUrl": ""
   }
 ]
