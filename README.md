@@ -4,12 +4,6 @@ Portfolio site for Sadie June Butterworth, a Rhode Island artist working in wate
 
 **Live at [sadiejune.com](https://sadiejune.com)**
 
-## Links
-
-- [Instagram](https://www.instagram.com/sadiejunes_artwork/)
-- [YouTube](https://www.youtube.com/@sadiemarygeorgieevasyoutub6391)
-- [Spotify](https://open.spotify.com/artist/6yPCuxb2O6UxMTKLnsds5S)
-
 ## License
 
 The site code is MIT licensed. 
