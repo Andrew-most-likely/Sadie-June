@@ -41,6 +41,6 @@ npm run build      # production build into _site/
 - [YouTube](https://www.youtube.com/@sadiemarygeorgieevasyoutub6391)
 - [Spotify](https://open.spotify.com/artist/6yPCuxb2O6UxMTKLnsds5S)
 
-## Rights
+## License
 
-All artwork, photos, video and music are copyright Sadie June Butterworth. All rights reserved. Please don't reuse them without permission.
+The site code is MIT licensed. All artwork, photos, video, music and written content are copyright Sadie June Butterworth, all rights reserved, and are not covered by the MIT license. Please don't reuse them without permission. See [LICENSE](LICENSE) for details.
